@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Помилка {{ error.code }}{% endblock %}
+{% block content %}
+<h2>Помилка {{ error.code }}: {{ error.name }}</h2>
+<p>{{ error.description }}</p>
+<p><a href="{{ url_for('main.products') }}">Повернутися до списку</a></p>
+{% endblock %}

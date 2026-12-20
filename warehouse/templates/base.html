@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Склад продуктів харчування{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Warehouse Management System (Flask)</h1>
+        <nav><a href="{{ url_for('main.products') }}">Список продуктів</a></nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="{{ 'alert-error' if category == 'error' else 'alert-success' }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Bosco Warehouse System</p>
+    </footer>
+</body>
+</html>

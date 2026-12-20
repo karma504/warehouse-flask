@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Список товарів - Продукти харчування{% endblock %}
+
+{% block content %}
+<h2>Список продуктів харчування на складі</h2>
+<p class="total">Всього товарів на складі: <strong>{{ total }}</strong></p>
+
+<div class="toolbar">
+    <form method="get" action="{{ url_for('main.products') }}">
+        <input type="search" name="q" value="{{ q }}" placeholder="Пошук за назвою">
+        <select name="sort">
+            {% for value, label in sort_options %}
+            <option value="{{ value }}" {{ 'selected' if value == sort }}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Знайти</button>
+    </form>
+
+    <span>Поповнити:</span>
+    {% for n in (1, 5, 10) %}
+    <form method="post" action="{{ url_for('main.replenish', count=n) }}">
+        <button type="submit">+{{ n }}</button>
+    </form>
+    {% endfor %}
+</div>
+
+{% if total == 0 %}
+<p class="empty-msg">Склад порожній</p>
+{% elif not products %}
+<p class="empty-msg">Нічого не знайдено</p>
+{% else %}
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Назва продукту</th>
+            <th>Категорія</th>
+            <th>Вага</th>
+            <th>Термін придатності</th>
+            <th>Ціна</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in products %}
+        <tr class="item">
+            <td>{{ p.id }}</td>
+            <td>{{ p.name }}</td>
+            <td>{{ p.category }}</td>
+            <td>{{ p.weight_grams }} г</td>
+            <td>{{ p.expiry_date.strftime("%d.%m.%Y") }}</td>
+            <td>{{ "%.2f"|format(p.price) }} грн</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if pagination.pages > 1 %}
+<div class="pager">
+    {% set sort_arg = sort if sort != default_sort else none %}
+    {% if pagination.has_prev %}
+    <a href="{{ url_for('main.products', q=q or none, sort=sort_arg, page=pagination.prev_num) }}">← назад</a>
+    {% endif %}
+    <span>Сторінка {{ pagination.page }} з {{ pagination.pages }}</span>
+    {% if pagination.has_next %}
+    <a href="{{ url_for('main.products', q=q or none, sort=sort_arg, page=pagination.next_num) }}">далі →</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}
